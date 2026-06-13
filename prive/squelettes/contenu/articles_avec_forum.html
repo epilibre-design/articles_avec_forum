@@ -1,0 +1,9 @@
+[(#AUTORISER{voir,_articles}|sinon_interdire_acces)]
+
+<div class="articles_avec_forum">
+	<h1 class="grostitre"><:articles_avec_forum:titre_page:></h1>
+
+	#SET{where, #VAL|filtre_articles_avec_forum_condition_sql}
+
+	<INCLURE{fond=prive/objets/liste/articles, where=#GET{where}, par=date, nb=30, env, ajax} />
+</div>
