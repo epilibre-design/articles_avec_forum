@@ -12,9 +12,9 @@
     <auteur>epilibre-design</auteur>
     <licence lien="http://www.gnu.org/licenses/gpl-3.0.html">GNU/GPL</licence>
 
-    <necessite id="forum" />
-
     <traduire module="articles_avec_forum" reference="fr" />
+
+    <necessite nom="forum" />
 
     <pipeline nom="recuperer_fond" inclure="articles_avec_forum_pipelines.php" />
     <pipeline nom="header_prive"   inclure="articles_avec_forum_pipelines.php" />
