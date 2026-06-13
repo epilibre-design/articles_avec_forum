@@ -1,14 +1,11 @@
 /* Marqueur « forum ouvert » dans les listes d'articles de l'espace privé.
-   On utilise un mask (et non un background-image) afin que l'icône suive
-   la couleur du texte (currentColor) du lien hôte. */
+   L'icône est un SVG inline embarqué dans le HTML (currentColor, 1em) : elle
+   reste donc visible même sans cette feuille de style. Ces règles ne font
+   qu'ajouter l'espacement et soigner l'alignement vertical. */
 .marqueur-forum-ouvert {
-    display: inline-block;
-    width: 1em;
-    height: 1em;
     margin-inline-start: .35em;
-    vertical-align: text-bottom;
-    background-color: currentColor;
-    -webkit-mask: url('../images/forum-ouvert.svg') no-repeat center / contain;
-    mask: url('../images/forum-ouvert.svg') no-repeat center / contain;
     cursor: help;
+}
+.marqueur-forum-ouvert svg {
+    vertical-align: text-bottom;
 }

@@ -97,23 +97,47 @@ function articles_avec_forum_injecter_marqueurs(string $html, array $ouverts): s
     foreach ($ouverts as $id => $libelle) {
         $id = (int) $id;
         // Cible le lien titre de la ligne : <a href="...id_article=ID...">LABEL</a>
-        // Le contenu réel de l'ancre contient des balises (ex. <strong>…</strong>),
-        // donc on utilise un motif « tempéré » (?:(?!</a>).)* : il traverse les
-        // balises internes mais s'arrête au PREMIER </a>, sans jamais franchir la
-        // frontière vers la ligne suivante (impossible de consommer un </a>).
-        // Le lookahead négatif garantit l'idempotence : si le marqueur suit déjà
-        // l'ancre, le motif ne matche pas (et ne peut pas backtracker au-delà).
-        $motif = '#(<a[^>]*id_article=' . $id . '\b[^>]*>(?:(?!</a>).)*</a>)(?!<span class="marqueur-forum-ouvert")#s';
+        // Le marqueur est inséré À L'INTÉRIEUR de l'ancre, juste avant </a> :
+        // dans la liste privée l'ancre titre est en display:block, donc un frère
+        // placé après </a> retomberait sous le titre. En enfant inline il reste
+        // sur la même ligne et hérite de la couleur du lien.
+        //
+        // Groupe 1 = ouverture + contenu de l'ancre (motif « tempéré »
+        // (?:(?!</a>).)* : traverse les balises internes comme <strong>…</strong>
+        // mais s'arrête au PREMIER </a>) ; groupe 2 = le </a> de fermeture.
+        // Le lookahead négatif après l'ouverture garantit l'idempotence : si le
+        // marqueur est déjà présent dans l'ancre, le motif ne matche pas.
+        $motif = '#(<a[^>]*id_article=' . $id . '\b[^>]*>'
+            . '(?!(?:(?!</a>).)*marqueur-forum-ouvert)'
+            . '(?:(?!</a>).)*)(</a>)#s';
 
         $marqueur = '<span class="marqueur-forum-ouvert" title="'
-            . htmlspecialchars($libelle, ENT_QUOTES) . '"></span>';
+            . htmlspecialchars($libelle, ENT_QUOTES) . '">'
+            . articles_avec_forum_icone_svg() . '</span>';
 
         $html = preg_replace_callback($motif, static function (array $m) use ($marqueur): string {
-            return $m[1] . $marqueur;
+            return $m[1] . $marqueur . $m[2];
         }, $html, 1);
     }
 
     return $html;
+}
+
+/**
+ * Icône SVG inline du marqueur « forum ouvert ».
+ *
+ * Embarquée dans le HTML (et non chargée via un mask CSS externe) afin que le
+ * marqueur reste visible même si la feuille de style du plugin n'est pas chargée
+ * ou est servie depuis le cache navigateur. Dimensionnée en `1em` et peinte en
+ * `currentColor` : elle suit la taille et la couleur du lien titre hôte.
+ */
+function articles_avec_forum_icone_svg(): string
+{
+    return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"'
+        . ' width="1em" height="1em" fill="currentColor"'
+        . ' aria-hidden="true" focusable="false">'
+        . '<path d="M4 4h16a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H9l-5 4v-4H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z"/>'
+        . '</svg>';
 }
 
 /**

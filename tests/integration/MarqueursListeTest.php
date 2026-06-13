@@ -44,17 +44,18 @@ final class MarqueursListeTest extends TestCase
             'id_article' => [$this->idOuvert, $this->idFerme],
         ]);
 
-        // Le marqueur doit être attaché à l'ancre titre de l'article OUVERT.
-        // Motif tempéré (le contenu de l'ancre réelle contient <strong>…</strong>).
+        // Le marqueur doit être inséré DANS l'ancre titre de l'article OUVERT,
+        // avant la fermeture </a> (Piste A). Motif tempéré (l'ancre réelle
+        // contient <strong>…</strong>).
         $motifOuvert = '#<a[^>]*id_article=' . $this->idOuvert
-            . '\b[^>]*>(?:(?!</a>).)*</a><span class="marqueur-forum-ouvert"#s';
+            . '\b[^>]*>(?:(?!</a>).)*<span class="marqueur-forum-ouvert"(?:(?!</a>).)*</a>#s';
         $this->assertMatchesRegularExpression($motifOuvert, $html,
-            'Le marqueur doit suivre l\'ancre de l\'article ouvert');
+            'Le marqueur doit être interne à l\'ancre de l\'article ouvert');
 
-        // Le marqueur ne doit JAMAIS être attaché à l'ancre de l'article FERMÉ.
+        // Le marqueur ne doit JAMAIS apparaître dans l'ancre de l'article FERMÉ.
         $motifFerme = '#<a[^>]*id_article=' . $this->idFerme
-            . '\b[^>]*>(?:(?!</a>).)*</a><span class="marqueur-forum-ouvert"#s';
+            . '\b[^>]*>(?:(?!</a>).)*<span class="marqueur-forum-ouvert"(?:(?!</a>).)*</a>#s';
         $this->assertDoesNotMatchRegularExpression($motifFerme, $html,
-            'Aucun marqueur ne doit suivre l\'ancre de l\'article fermé');
+            'Aucun marqueur ne doit apparaître dans l\'ancre de l\'article fermé');
     }
 }
