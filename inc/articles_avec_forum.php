@@ -77,3 +77,28 @@ function articles_avec_forum_libelle_moderation(string $effectif): string
 
     return 'articles_avec_forum:moderation_' . $code;
 }
+
+/**
+ * Ajoute un onglet (<li>) dans la première barre d'onglets <ul> du HTML fourni.
+ *
+ * Idempotent : ne ré-injecte pas si l'URL est déjà présente. No-op si aucun
+ * <ul> n'est trouvé (balisage core inattendu → dégradation silencieuse).
+ */
+function articles_avec_forum_injecter_onglet(string $html, string $url, string $label): string
+{
+    // Déjà injecté ? (idempotence basée sur l'URL de l'onglet)
+    if (str_contains($html, $url)) {
+        return $html;
+    }
+
+    $li = '<li class="articles_avec_forum-onglet"><a href="' . $url . '"><span>'
+        . htmlspecialchars($label, ENT_QUOTES) . '</span></a></li>';
+
+    // Insère juste avant la première fermeture </ul>.
+    $pos = strpos($html, '</ul>');
+    if ($pos === false) {
+        return $html;
+    }
+
+    return substr($html, 0, $pos) . $li . substr($html, $pos);
+}
