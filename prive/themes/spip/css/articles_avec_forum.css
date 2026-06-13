@@ -1,0 +1,10 @@
+/* Marqueur « forum ouvert » dans les listes d'articles de l'espace privé. */
+.marqueur-forum-ouvert {
+    display: inline-block;
+    width: 1em;
+    height: 1em;
+    margin-inline-start: .35em;
+    vertical-align: text-bottom;
+    background: url('../images/forum-ouvert.svg') no-repeat center / contain;
+    cursor: help;
+}
