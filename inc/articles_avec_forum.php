@@ -97,11 +97,13 @@ function articles_avec_forum_injecter_marqueurs(string $html, array $ouverts): s
     foreach ($ouverts as $id => $libelle) {
         $id = (int) $id;
         // Cible le lien titre de la ligne : <a href="...id_article=ID...">LABEL</a>
-        // [^<]* (pas de s-flag) : le contenu du lien ne contient pas de balises,
-        // donc on ne peut pas traverser accidentellement la frontière vers la ligne
-        // suivante. Le lookahead négatif garantit l'idempotence : si le marqueur
-        // suit déjà l'ancre, la regex ne matche pas et on ne ré-injecte pas.
-        $motif = '#(<a[^>]*id_article=' . $id . '\b[^>]*>[^<]*</a>)(?!<span class="marqueur-forum-ouvert")#';
+        // Le contenu réel de l'ancre contient des balises (ex. <strong>…</strong>),
+        // donc on utilise un motif « tempéré » (?:(?!</a>).)* : il traverse les
+        // balises internes mais s'arrête au PREMIER </a>, sans jamais franchir la
+        // frontière vers la ligne suivante (impossible de consommer un </a>).
+        // Le lookahead négatif garantit l'idempotence : si le marqueur suit déjà
+        // l'ancre, le motif ne matche pas (et ne peut pas backtracker au-delà).
+        $motif = '#(<a[^>]*id_article=' . $id . '\b[^>]*>(?:(?!</a>).)*</a>)(?!<span class="marqueur-forum-ouvert")#s';
 
         $marqueur = '<span class="marqueur-forum-ouvert" title="'
             . htmlspecialchars($libelle, ENT_QUOTES) . '"></span>';

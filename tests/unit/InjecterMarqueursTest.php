@@ -21,7 +21,8 @@ final class InjecterMarqueursTest extends TestCase
 
         $this->assertSame(1, substr_count($html, 'marqueur-forum-ouvert'));
         $this->assertStringContainsString('title="A posteriori"', $html);
-        $this->assertStringContainsString('Article fermé trente-quatre</a>', $html);
+        // La ligne fermée reste intacte, sans marqueur.
+        $this->assertStringContainsString('Article fermé trente-quatre</strong></a>', $html);
     }
 
     public function testNoOpSiAucunOuvert(): void
@@ -48,8 +49,8 @@ final class InjecterMarqueursTest extends TestCase
         $this->assertSame(2, substr_count($html, 'marqueur-forum-ouvert'));
         $this->assertStringContainsString('title="A posteriori"', $html);
         $this->assertStringContainsString('title="A priori"', $html);
-        // Chaque marqueur suit l'ancre de sa propre ligne.
-        $this->assertStringContainsString('id_article=12">Article ouvert douze</a><span class="marqueur-forum-ouvert" title="A posteriori"></span>', $html);
-        $this->assertStringContainsString('id_article=34">Article fermé trente-quatre</a><span class="marqueur-forum-ouvert" title="A priori"></span>', $html);
+        // Chaque marqueur suit immédiatement l'ancre titre de sa propre ligne.
+        $this->assertStringContainsString('Article ouvert douze</strong></a><span class="marqueur-forum-ouvert" title="A posteriori"></span>', $html);
+        $this->assertStringContainsString('Article fermé trente-quatre</strong></a><span class="marqueur-forum-ouvert" title="A priori"></span>', $html);
     }
 }

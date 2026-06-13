@@ -1,0 +1,51 @@
+<?php
+declare(strict_types=1);
+
+use PHPUnit\Framework\TestCase;
+
+final class MarqueursListeTest extends TestCase
+{
+    private int $idOuvert;
+    private int $idFerme;
+
+    protected function setUp(): void
+    {
+        include_spip('base/abstract_sql');
+        include_spip('inc/meta');
+        ecrire_meta('forums_publics', 'non'); // global fermé → explicites seuls
+        $GLOBALS['meta']['forums_publics'] = 'non';
+        $this->idOuvert = (int) sql_insertq('spip_articles', [
+            'titre' => 'AAF ouvert', 'statut' => 'publie', 'accepter_forum' => 'pos',
+            'date' => date('Y-m-d H:i:s'),
+        ]);
+        $this->idFerme = (int) sql_insertq('spip_articles', [
+            'titre' => 'AAF ferme', 'statut' => 'publie', 'accepter_forum' => 'non',
+            'date' => date('Y-m-d H:i:s'),
+        ]);
+    }
+
+    protected function tearDown(): void
+    {
+        sql_delete('spip_articles', sql_in('id_article', [$this->idOuvert, $this->idFerme]));
+    }
+
+    public function testMarqueurPresentPourOuvertSeulement(): void
+    {
+        $html = recuperer_fond('prive/objets/liste/articles', [
+            'id_article' => [$this->idOuvert, $this->idFerme],
+        ]);
+
+        // Le marqueur doit être attaché à l'ancre titre de l'article OUVERT.
+        // Motif tempéré (le contenu de l'ancre réelle contient <strong>…</strong>).
+        $motifOuvert = '#<a[^>]*id_article=' . $this->idOuvert
+            . '\b[^>]*>(?:(?!</a>).)*</a><span class="marqueur-forum-ouvert"#s';
+        $this->assertMatchesRegularExpression($motifOuvert, $html,
+            'Le marqueur doit suivre l\'ancre de l\'article ouvert');
+
+        // Le marqueur ne doit JAMAIS être attaché à l'ancre de l'article FERMÉ.
+        $motifFerme = '#<a[^>]*id_article=' . $this->idFerme
+            . '\b[^>]*>(?:(?!</a>).)*</a><span class="marqueur-forum-ouvert"#s';
+        $this->assertDoesNotMatchRegularExpression($motifFerme, $html,
+            'Aucun marqueur ne doit suivre l\'ancre de l\'article fermé');
+    }
+}
