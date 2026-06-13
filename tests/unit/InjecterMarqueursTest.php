@@ -37,4 +37,19 @@ final class InjecterMarqueursTest extends TestCase
 
         $this->assertSame($once, $twice, 'Double passage ne doit pas dupliquer le marqueur');
     }
+
+    public function testPlusieursOuvertsChacunSonLibelle(): void
+    {
+        $html = articles_avec_forum_injecter_marqueurs(
+            $this->fixture(),
+            [12 => 'A posteriori', 34 => 'A priori']
+        );
+
+        $this->assertSame(2, substr_count($html, 'marqueur-forum-ouvert'));
+        $this->assertStringContainsString('title="A posteriori"', $html);
+        $this->assertStringContainsString('title="A priori"', $html);
+        // Chaque marqueur suit l'ancre de sa propre ligne.
+        $this->assertStringContainsString('id_article=12">Article ouvert douze</a><span class="marqueur-forum-ouvert" title="A posteriori"></span>', $html);
+        $this->assertStringContainsString('id_article=34">Article fermé trente-quatre</a><span class="marqueur-forum-ouvert" title="A priori"></span>', $html);
+    }
 }

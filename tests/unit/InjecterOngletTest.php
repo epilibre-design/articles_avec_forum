@@ -38,4 +38,24 @@ final class InjecterOngletTest extends TestCase
         $html = '<div>aucune barre d\'onglets ici</div>';
         $this->assertSame($html, articles_avec_forum_injecter_onglet($html, '?exec=x', 'X'));
     }
+
+    public function testUrlMultiParametresEstEchappee(): void
+    {
+        // Une URL SPIP réelle contient des & qui doivent devenir &amp; en attribut.
+        $url = '?exec=articles_avec_forum&statut=tous';
+        $html = articles_avec_forum_injecter_onglet($this->fixture(), $url, 'Forum ouvert');
+
+        $this->assertStringContainsString('href="?exec=articles_avec_forum&amp;statut=tous"', $html);
+        $this->assertStringNotContainsString('href="?exec=articles_avec_forum&statut=tous"', $html);
+    }
+
+    public function testIdempotentAvecUrlMultiParametres(): void
+    {
+        $url = '?exec=articles_avec_forum&statut=tous';
+        $once = articles_avec_forum_injecter_onglet($this->fixture(), $url, 'Forum ouvert');
+        $twice = articles_avec_forum_injecter_onglet($once, $url, 'Forum ouvert');
+
+        $this->assertSame($once, $twice, 'L\'idempotence doit tenir même avec une URL échappée');
+        $this->assertSame(3, substr_count($twice, '<li'));
+    }
 }

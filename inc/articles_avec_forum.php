@@ -79,12 +79,6 @@ function articles_avec_forum_libelle_moderation(string $effectif): string
 }
 
 /**
- * Ajoute un onglet (<li>) dans la première barre d'onglets <ul> du HTML fourni.
- *
- * Idempotent : ne ré-injecte pas si l'URL est déjà présente. No-op si aucun
- * <ul> n'est trouvé (balisage core inattendu → dégradation silencieuse).
- */
-/**
  * Insère un marqueur (icône + infobulle) dans la cellule titre des lignes
  * d'articles à forum ouvert.
  *
@@ -128,12 +122,15 @@ function articles_avec_forum_injecter_marqueurs(string $html, array $ouverts): s
  */
 function articles_avec_forum_injecter_onglet(string $html, string $url, string $label): string
 {
-    // Déjà injecté ? (idempotence basée sur l'URL de l'onglet)
-    if (str_contains($html, $url)) {
+    // L'URL est échappée pour l'attribut href (les URL SPIP contiennent des &).
+    $url_echappee = htmlspecialchars($url, ENT_QUOTES);
+
+    // Déjà injecté ? (idempotence basée sur l'URL échappée telle qu'écrite)
+    if (str_contains($html, $url_echappee)) {
         return $html;
     }
 
-    $li = '<li class="articles_avec_forum-onglet"><a href="' . $url . '"><span>'
+    $li = '<li class="articles_avec_forum-onglet"><a href="' . $url_echappee . '"><span>'
         . htmlspecialchars($label, ENT_QUOTES) . '</span></a></li>';
 
     // Insère juste avant la première fermeture </ul>.
