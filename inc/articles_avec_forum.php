@@ -63,3 +63,17 @@ function articles_avec_forum_condition_sql(?string $config_globale = null): stri
 
     return "accepter_forum NOT IN ('', 'non')";
 }
+
+/**
+ * Clé de langue décrivant le mode de modération à partir du code effectif.
+ *
+ * Codes connus : pos (a posteriori), pri (a priori), abo (abonnés),
+ * non (fermé). Tout autre code → clé de repli 'moderation_inconnu'.
+ */
+function articles_avec_forum_libelle_moderation(string $effectif): string
+{
+    $connus = ['pos', 'pri', 'abo', 'non'];
+    $code = in_array($effectif, $connus, true) ? $effectif : 'inconnu';
+
+    return 'articles_avec_forum:moderation_' . $code;
+}
