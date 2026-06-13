@@ -27,3 +27,15 @@ function articles_avec_forum_accepter_effectif(?string $champ_article, ?string $
 
     return substr($effectif, 0, 3);
 }
+
+/**
+ * Le forum d'un article est-il ouvert ?
+ *
+ * Vrai si la valeur effective n'est ni vide ni 'non'.
+ */
+function articles_avec_forum_est_ouvert(?string $champ_article, ?string $config_globale = null): bool
+{
+    $effectif = articles_avec_forum_accepter_effectif($champ_article, $config_globale);
+
+    return !in_array($effectif, ['', 'non'], true);
+}
