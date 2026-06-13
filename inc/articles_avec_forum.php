@@ -84,6 +84,48 @@ function articles_avec_forum_libelle_moderation(string $effectif): string
  * Idempotent : ne ré-injecte pas si l'URL est déjà présente. No-op si aucun
  * <ul> n'est trouvé (balisage core inattendu → dégradation silencieuse).
  */
+/**
+ * Insère un marqueur (icône + infobulle) dans la cellule titre des lignes
+ * d'articles à forum ouvert.
+ *
+ * @param string $html    HTML de la liste rendue (prive/objets/liste/articles).
+ * @param array  $ouverts [id_article => libellé de modération] des seuls ouverts.
+ *
+ * Idempotent (ne ré-insère pas si le marqueur est déjà là). No-op si $ouverts
+ * est vide. Dégradation silencieuse si une ligne ne correspond pas au motif.
+ */
+function articles_avec_forum_injecter_marqueurs(string $html, array $ouverts): string
+{
+    if (!$ouverts) {
+        return $html;
+    }
+
+    foreach ($ouverts as $id => $libelle) {
+        $id = (int) $id;
+        // Cible le lien titre de la ligne : <a href="...id_article=ID...">LABEL</a>
+        // [^<]* (pas de s-flag) : le contenu du lien ne contient pas de balises,
+        // donc on ne peut pas traverser accidentellement la frontière vers la ligne
+        // suivante. Le lookahead négatif garantit l'idempotence : si le marqueur
+        // suit déjà l'ancre, la regex ne matche pas et on ne ré-injecte pas.
+        $motif = '#(<a[^>]*id_article=' . $id . '\b[^>]*>[^<]*</a>)(?!<span class="marqueur-forum-ouvert")#';
+
+        $marqueur = '<span class="marqueur-forum-ouvert" title="'
+            . htmlspecialchars($libelle, ENT_QUOTES) . '"></span>';
+
+        $html = preg_replace_callback($motif, static function (array $m) use ($marqueur): string {
+            return $m[1] . $marqueur;
+        }, $html, 1);
+    }
+
+    return $html;
+}
+
+/**
+ * Ajoute un onglet (<li>) dans la première barre d'onglets <ul> du HTML fourni.
+ *
+ * Idempotent : ne ré-injecte pas si l'URL est déjà présente. No-op si aucun
+ * <ul> n'est trouvé (balisage core inattendu → dégradation silencieuse).
+ */
 function articles_avec_forum_injecter_onglet(string $html, string $url, string $label): string
 {
     // Déjà injecté ? (idempotence basée sur l'URL de l'onglet)
