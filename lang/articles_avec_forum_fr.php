@@ -3,7 +3,6 @@
 return [
     'onglet_forum_ouvert'   => 'Forum ouvert',
     'titre_page'            => 'Articles avec forum ouvert',
-    'info_aucun'            => 'Aucun article avec forum ouvert.',
 
     'moderation_pos'        => 'Forum ouvert — modération a posteriori',
     'moderation_pri'        => 'Forum ouvert — modération a priori',

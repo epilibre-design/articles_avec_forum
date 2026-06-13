@@ -7,11 +7,13 @@ final class MarqueursListeTest extends TestCase
 {
     private int $idOuvert;
     private int $idFerme;
+    private ?string $metaOrig;
 
     protected function setUp(): void
     {
         include_spip('base/abstract_sql');
         include_spip('inc/meta');
+        $this->metaOrig = $GLOBALS['meta']['forums_publics'] ?? null;
         ecrire_meta('forums_publics', 'non'); // global fermé → explicites seuls
         $GLOBALS['meta']['forums_publics'] = 'non';
         $this->idOuvert = (int) sql_insertq('spip_articles', [
@@ -27,6 +29,13 @@ final class MarqueursListeTest extends TestCase
     protected function tearDown(): void
     {
         sql_delete('spip_articles', sql_in('id_article', [$this->idOuvert, $this->idFerme]));
+        if ($this->metaOrig === null) {
+            effacer_meta('forums_publics');
+            unset($GLOBALS['meta']['forums_publics']);
+        } else {
+            ecrire_meta('forums_publics', $this->metaOrig);
+            $GLOBALS['meta']['forums_publics'] = $this->metaOrig;
+        }
     }
 
     public function testMarqueurPresentPourOuvertSeulement(): void
