@@ -39,3 +39,27 @@ function articles_avec_forum_est_ouvert(?string $champ_article, ?string $config_
 
     return !in_array($effectif, ['', 'non'], true);
 }
+
+/**
+ * Fragment WHERE pour filtrer la boucle ARTICLES sur les forums ouverts.
+ *
+ * - config globale ouverte → le champ vide hérite (ouvert), donc on exclut
+ *   seulement 'non' : `accepter_forum != 'non'` ;
+ * - config globale fermée/absente → seuls les forums explicitement ouverts :
+ *   `accepter_forum NOT IN ('', 'non')`.
+ *
+ * Renvoie une chaîne de constantes (aucune donnée externe interpolée).
+ */
+function articles_avec_forum_condition_sql(?string $config_globale = null): string
+{
+    if ($config_globale === null) {
+        $config_globale = $GLOBALS['meta']['forums_publics'] ?? '';
+    }
+    $global_effectif = substr((string) $config_globale, 0, 3);
+
+    if (!in_array($global_effectif, ['', 'non'], true)) {
+        return "accepter_forum != 'non'";
+    }
+
+    return "accepter_forum NOT IN ('', 'non')";
+}
